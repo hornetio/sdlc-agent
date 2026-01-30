@@ -35,12 +35,10 @@ class ReviewerAgent:
             if len(patch) > 2000:
                 patch = patch[:2000] + "\n...TRUNCATED..."
             changes_preview_parts.append(
-                
-                    f"FILE: {f.filename}\n"
-                    f"STATUS: {f.status}\n"
-                    f"ADD:{f.additions} DEL:{f.deletions}\n"
-                    f"PATCH:\n{patch}"
-                
+                f"FILE: {f.filename}\n"
+                f"STATUS: {f.status}\n"
+                f"ADD:{f.additions} DEL:{f.deletions}\n"
+                f"PATCH:\n{patch}"
             )
 
         changes_preview = "\n\n---\n\n".join(changes_preview_parts).strip()
