@@ -49,3 +49,15 @@ class GitHubClient:
         pr = self.get_pull(repo_full_name, pr_number)
         # Event COMMENT = code review без approve/request_changes (безопаснее для правил веток)
         pr.create_review(body=body, event="COMMENT")
+
+    def list_pr_comments(self, repo_full_name: str, pr_number: int) -> list[str]:
+        pr = self.get_pull(repo_full_name, pr_number)
+        return [c.body or "" for c in pr.get_issue_comments()]
+
+    def get_pr_labels(self, repo_full_name: str, pr_number: int) -> list[str]:
+        pr = self.get_pull(repo_full_name, pr_number)
+        return [lbl.name for lbl in pr.get_labels()]
+
+    def set_pr_labels(self, repo_full_name: str, pr_number: int, labels: list[str]) -> None:
+        pr = self.get_pull(repo_full_name, pr_number)
+        pr.set_labels(*labels)

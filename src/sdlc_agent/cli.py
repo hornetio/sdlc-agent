@@ -7,6 +7,7 @@ from rich.console import Console
 
 from sdlc_agent.agents import CodeAgent, ReviewerAgent
 from sdlc_agent.agents.code_agent import CodeAgentInput
+from sdlc_agent.agents.fix_loop import FixLoop, FixLoopInput
 from sdlc_agent.agents.reviewer_agent import ReviewerInput
 from sdlc_agent.config import Settings
 from sdlc_agent.github.client import GitHubClient
@@ -35,6 +36,12 @@ def main(argv: list[str] | None = None) -> int:
     p_rev.add_argument("--repo", required=True, help="owner/repo")
     p_rev.add_argument("--pr", required=True, type=int, help="PR number")
     p_rev.add_argument("--ci", default=None, help="CI conclusion (success|failure|...)")
+
+    p_fix = sub.add_parser("fix-loop", help="Run fix loop if reviewer requested FIX")
+    p_fix.add_argument("--repo", required=True, help="owner/repo")
+    p_fix.add_argument("--pr", required=True, type=int, help="PR number")
+    p_fix.add_argument("--base", default="main")
+    p_fix.add_argument("--max-iters", type=int, default=3)
 
     args = parser.parse_args(argv)
 
@@ -76,6 +83,19 @@ def main(argv: list[str] | None = None) -> int:
         reviewer = ReviewerAgent(gh=gh, llm=llm)
         reviewer.run(ReviewerInput(repo=args.repo, pr_number=args.pr, ci_conclusion=args.ci))
         console.print("[green]Ревью опубликовано.[/green]")
+        return 0
+
+    if args.command == "fix-loop":
+        loop = FixLoop(gh=gh)
+        res = loop.run(
+            FixLoopInput(
+                repo=args.repo,
+                pr_number=args.pr,
+                base_branch=args.base,
+                max_iters=args.max_iters,
+            )
+        )
+        console.print(f"[green]Fix loop result:[/green] {res}")
         return 0
 
     return 0

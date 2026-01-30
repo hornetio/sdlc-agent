@@ -38,11 +38,19 @@ class OpenAICompatClient(LLMClient):
 
     def generate(self, prompt: str) -> LLMResponse:
         try:
-            msg = self._llm.invoke(prompt)
+            resp = self._llm.invoke(prompt)
         except Exception as e:  # noqa: BLE001
+            err_text = str(e)
+            if "Error code: 429" in err_text:
+                return LLMResponse(
+                    text=(
+                        "LLM временно недоступна (429 rate limit). "
+                        "Повторите позже или смените модель."
+                    )
+                )
             raise LLMError(f"LLM call failed: {e}") from e
 
-        text = getattr(msg, "content", "")
+        text = getattr(resp, "content", "")
         if not isinstance(text, str):
             text = str(text)
 

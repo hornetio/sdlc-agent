@@ -1,0 +1,40 @@
+name: Fix Loop
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  fix_loop:
+    if: github.event.issue.pull_request != null
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: |
+          pip install -U pip
+          pip install -e ".[dev]"
+
+      - name: Configure git user
+        run: |
+          git config user.name "sdlc-agent-bot"
+          git config user.email "sdlc-agent-bot@users.noreply.github.com"
+
+      - name: Run fix loop (only when comment contains SDLC_VERDICT)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BODY="${{ github.event.comment.body }}"
+          echo "$BODY" | grep -q "SDLC_VERDICT:" || exit 0
+          agentctl fix-loop --repo "${{ github.repository }}" --pr "${{ github.event.issue.number }}" --max-iters 3
