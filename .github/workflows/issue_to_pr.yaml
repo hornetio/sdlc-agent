@@ -1,17 +1,16 @@
-name: Code Agent (Issue -> PR)
+name: Issue -> PR (Code Agent)
 
 on:
   issues:
-    types: [opened, edited]
+    types: [opened]
 
 permissions:
   contents: write
   pull-requests: write
   issues: read
 
-
 jobs:
-  code_agent:
+  run-agent:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,22 +23,15 @@ jobs:
 
       - name: Install
         run: |
-          pip install -U pip
-          pip install -e ".[dev]"
+          python -m pip install -U pip
+          pip install -e .
 
-      - name: Configure git user
-        run: |
-          git config user.name "sdlc-agent-bot"
-          git config user.email "sdlc-agent-bot@users.noreply.github.com"
-
-            - name: Run Code Agent
+      - name: Run Code Agent
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          LLM_PROVIDER: ${{ vars.LLM_PROVIDER }}
+          LLM_PROVIDER: openai_compat
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
-          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
-          LLM_MODEL: ${{ vars.LLM_MODEL }}
-          LLM_TEMPERATURE: ${{ vars.LLM_TEMPERATURE }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
         run: |
-          agentctl run-issue --repo "${{ github.repository }}" --issue "${{ github.event.issue.number }}" --base "main"
-
+          agentctl run-issue --repo "${{ github.repository }}" --issue "${{ github.event.issue.number }}" --max-attempts 3

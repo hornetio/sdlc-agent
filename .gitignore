@@ -26,3 +26,19 @@ Thumbs.db
 !.env.example
 
 *.log
+
+/secrets
+*.pem
+# Secrets / local env
+.env
+.env.*
+*.pem
+*.key
+*.crt
+secrets/
+**/secrets/
+private_key.pem
+github_app_private_key.pem
+
+# SDLC agent runtime
+.sdlc_agent/

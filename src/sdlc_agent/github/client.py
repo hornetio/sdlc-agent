@@ -19,16 +19,13 @@ class GitHubClient:
         repo = self.get_repo(repo_full_name)
         return repo.get_issue(number=issue_number)
 
+    def comment_on_issue(self, repo_full_name: str, issue_number: int, body: str) -> None:
+        issue = self.get_issue(repo_full_name, issue_number)
+        issue.create_comment(body)
+
     def get_pull(self, repo_full_name: str, pr_number: int) -> PullRequest:
         repo = self.get_repo(repo_full_name)
         return repo.get_pull(number=pr_number)
-
-    def find_open_pr_by_head_sha(self, repo_full_name: str, head_sha: str) -> PullRequest | None:
-        repo = self.get_repo(repo_full_name)
-        for pr in repo.get_pulls(state="open"):
-            if pr.head.sha == head_sha:
-                return pr
-        return None
 
     def create_pr(
         self,
@@ -41,23 +38,28 @@ class GitHubClient:
         repo = self.get_repo(repo_full_name)
         return repo.create_pull(title=title, body=body, head=head, base=base)
 
+    def find_open_pr_by_head(self, repo_full_name: str, head_ref: str) -> PullRequest | None:
+        """
+        head_ref: branch name (e.g. "agent/issue-20")
+        """
+        repo = self.get_repo(repo_full_name)
+        for pr in repo.get_pulls(state="open"):
+            if pr.head.ref == head_ref:
+                return pr
+        return None
+
     def comment_on_pr(self, repo_full_name: str, pr_number: int, body: str) -> None:
         pr = self.get_pull(repo_full_name, pr_number)
         pr.create_issue_comment(body)
 
     def review_pr(self, repo_full_name: str, pr_number: int, body: str) -> None:
         pr = self.get_pull(repo_full_name, pr_number)
-        # Event COMMENT = code review без approve/request_changes (безопаснее для правил веток)
         pr.create_review(body=body, event="COMMENT")
 
     def list_pr_comments(self, repo_full_name: str, pr_number: int) -> list[str]:
         pr = self.get_pull(repo_full_name, pr_number)
-        return [c.body or "" for c in pr.get_issue_comments()]
-
-    def get_pr_labels(self, repo_full_name: str, pr_number: int) -> list[str]:
-        pr = self.get_pull(repo_full_name, pr_number)
-        return [lbl.name for lbl in pr.get_labels()]
-
-    def set_pr_labels(self, repo_full_name: str, pr_number: int, labels: list[str]) -> None:
-        pr = self.get_pull(repo_full_name, pr_number)
-        pr.set_labels(*labels)
+        out: list[str] = []
+        for c in pr.get_issue_comments()[:50]:
+            if c.body:
+                out.append(c.body)
+        return out

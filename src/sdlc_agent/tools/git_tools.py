@@ -33,21 +33,6 @@ class GitTools:
         self.shell.run(f"git pull --ff-only {remote} {branch}")
         self.trace.add("git_pull_ff_only", {"remote": remote, "branch": branch}, "OK")
 
-    def apply_patch(self, diff_text: str) -> str:
-        agent_dir = self.root / ".sdlc_agent"
-        agent_dir.mkdir(parents=True, exist_ok=True)
-        patch_path = agent_dir / "patch.diff"
-        patch_path.write_text(diff_text, encoding="utf-8")
-
-        try:
-            self.shell.run("git apply --whitespace=fix .sdlc_agent/patch.diff")
-        except Exception as e:  # noqa: BLE001
-            msg = str(e)
-            self.trace.add("git_apply", {"path": str(patch_path)}, msg)
-            raise
-        self.trace.add("git_apply", {"path": str(patch_path)}, "OK")
-        return str(patch_path)
-
     def add_all(self) -> None:
         self.shell.run("git add -A")
         self.trace.add("git_add_all", {}, "OK")
@@ -57,18 +42,22 @@ class GitTools:
             self.shell.run(f'git commit -m "{message}"')
             self.trace.add("git_commit", {"message": message}, "OK")
         except Exception as e:  # noqa: BLE001
-            # allow no-op commit (nothing to commit)
+            # "nothing to commit" — не считаем ошибкой
             msg = str(e)
             self.trace.add("git_commit", {"message": message}, msg)
+            if "nothing to commit" in msg.lower():
+                return
+            raise
 
-    def push(self, remote: str, branch: str) -> None:
-        self.shell.run(f"git push {remote} {branch}")
-        self.trace.add("git_push", {"remote": remote, "branch": branch}, "OK")
+    def status_porcelain(self) -> str:
+        out = self.shell.run("git status --porcelain", timeout_sec=120)
+        self.trace.add("git_status_porcelain", {}, out)
+        return out
 
     def push_set_upstream(self, remote: str, branch: str) -> None:
-        self.shell.run(f"git push --set-upstream {remote} {branch}")
-        self.trace.add(
-            "git_push_set_upstream",
-            {"remote": remote, "branch": branch},
-            "OK",
-        )
+        self.shell.run(f"git push -u {remote} {branch}", timeout_sec=600)
+        self.trace.add("git_push_set_upstream", {"remote": remote, "branch": branch}, "OK")
+
+    def push(self, remote: str, branch: str) -> None:
+        self.shell.run(f"git push {remote} {branch}", timeout_sec=600)
+        self.trace.add("git_push", {"remote": remote, "branch": branch}, "OK")
