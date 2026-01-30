@@ -31,10 +31,16 @@ jobs:
           git config user.name "sdlc-agent-bot"
           git config user.email "sdlc-agent-bot@users.noreply.github.com"
 
-      - name: Run fix loop (only when comment contains SDLC_VERDICT)
+      - name: Run fix-pr when reviewer requests FIX
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          LLM_TEMPERATURE: ${{ vars.LLM_TEMPERATURE }}
         run: |
           BODY="${{ github.event.comment.body }}"
           echo "$BODY" | grep -q "SDLC_VERDICT:" || exit 0
-          agentctl fix-loop --repo "${{ github.repository }}" --pr "${{ github.event.issue.number }}" --max-iters 3
+          echo "$BODY" | grep -q "SDLC_VERDICT: FIX" || exit 0
+          agentctl fix-pr --repo "${{ github.repository }}" --pr "${{ github.event.issue.number }}" --max-attempts 3

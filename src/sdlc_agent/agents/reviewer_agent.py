@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 from sdlc_agent.context import collect_repo_context
 from sdlc_agent.github.client import GitHubClient
 from sdlc_agent.github.reviewing import extract_issue_number
 from sdlc_agent.llm.base import LLMClient
+from sdlc_agent.tools import FileTools, ToolTrace
 
 
 @dataclass(frozen=True)
@@ -29,9 +31,9 @@ class ReviewerAgent:
             issue = self._gh.get_issue(data.repo, issue_number)
             issue_text = f"Issue #{issue_number}: {issue.title}\n\n{issue.body or ''}".strip()
 
-        files = list(pr.get_files())
+        pr_files = list(pr.get_files())
         changes_preview_parts: list[str] = []
-        for f in files[:20]:
+        for f in pr_files[:20]:
             patch = getattr(f, "patch", "") or ""
             if len(patch) > 2000:
                 patch = patch[:2000] + "\n...TRUNCATED..."
@@ -45,8 +47,9 @@ class ReviewerAgent:
         changes_preview = "\n\n---\n\n".join(changes_preview_parts).strip()
 
         # NEW: repo context from checked-out workspace (Actions has full repo)
-        repo_ctx = collect_repo_context()
-
+        trace = ToolTrace()
+        repo_files = FileTools(root=Path("."), trace=trace)
+        repo_ctx = collect_repo_context(files=repo_files)
         ci = (data.ci_conclusion or "").strip() or "unknown"
         prompt = self._build_prompt(
             issue_text=issue_text,
