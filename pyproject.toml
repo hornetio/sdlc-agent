@@ -18,6 +18,8 @@ dependencies = [
   "requests>=2.32",
   "langchain-core>=0.3.0",
   "langchain-openai>=0.2.0",
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.27"
 ]
 [project.optional-dependencies]
 dev = [

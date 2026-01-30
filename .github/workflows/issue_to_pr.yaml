@@ -7,6 +7,8 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: read
+
 
 jobs:
   code_agent:
@@ -30,8 +32,14 @@ jobs:
           git config user.name "sdlc-agent-bot"
           git config user.email "sdlc-agent-bot@users.noreply.github.com"
 
-      - name: Run Code Agent
+            - name: Run Code Agent
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          LLM_TEMPERATURE: ${{ vars.LLM_TEMPERATURE }}
         run: |
           agentctl run-issue --repo "${{ github.repository }}" --issue "${{ github.event.issue.number }}" --base "main"
+
