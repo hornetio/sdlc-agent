@@ -30,7 +30,7 @@ class OpenAICompatClient(LLMClient):
             raise LLMError("LLM_MODEL is required")
 
         self._llm = ChatOpenAI(
-            api_key=cfg.api_key,
+            api_key=cfg.api_key,  # type: ignore[arg-type]
             base_url=cfg.base_url,
             model=cfg.model,
             temperature=cfg.temperature,

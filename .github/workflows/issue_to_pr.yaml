@@ -1,0 +1,37 @@
+name: Code Agent (Issue -> PR)
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  code_agent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: |
+          pip install -U pip
+          pip install -e ".[dev]"
+
+      - name: Configure git user
+        run: |
+          git config user.name "sdlc-agent-bot"
+          git config user.email "sdlc-agent-bot@users.noreply.github.com"
+
+      - name: Run Code Agent
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          agentctl run-issue --repo "${{ github.repository }}" --issue "${{ github.event.issue.number }}" --base "main"
