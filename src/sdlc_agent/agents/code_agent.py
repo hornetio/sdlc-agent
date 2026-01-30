@@ -3,7 +3,9 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
+from sdlc_agent.agents.tool_loop import ToolLoopError, run_tool_loop
 from sdlc_agent.context import collect_repo_context
 from sdlc_agent.github.client import GitHubClient
 from sdlc_agent.llm.base import LLMClient
@@ -32,6 +34,15 @@ _PATCH_RE = re.compile(
 
 
 class CodeAgent:
+    """
+    Code Agent (CLI + webhook usage):
+    - reads Issue
+    - checks out branch
+    - uses LLM to drive tools (list/read/write/run_shell)
+    - runs quality gates (ruff/black/mypy/pytest)
+    - creates PR
+    """
+
     def __init__(self, gh: GitHubClient, llm: LLMClient) -> None:
         self._gh = gh
         self._llm = llm
@@ -51,7 +62,6 @@ class CodeAgent:
         git.checkout_new_branch(branch_name)
 
         issue_text = f"{issue.title}\n\n{issue.body or ''}".strip()
-
         ok = self._attempt_fix(
             issue_text=issue_text,
             reviewer_feedback="",
@@ -61,34 +71,40 @@ class CodeAgent:
             git=git,
         )
 
-        # always write trace
+        # Always write trace so reviewer can see what happened
         files.write_file(".sdlc_agent/tool_trace.json", trace.to_json())
         git.add_all()
         git.commit(f"chore: tool trace for Issue #{data.issue_number}")
 
         if not ok:
-            # fallback: add visible scaffold file so PR exists
-            files.write_file(
-                f".sdlc_agent/issue_{data.issue_number}.md",
-                (
-                    f"# Issue #{data.issue_number}\n\n"
-                    f"## Title\n{issue.title}\n\n"
-                    f"## Body\n{issue.body or ''}\n"
-                ),
-            )
-
+            md = [
+                f"# Issue #{data.issue_number}",
+                "",
+                "Не удалось автоматически решить задачу за лимит итераций.",
+                "См. `.sdlc_agent/tool_trace.json` в ветке PR.",
+                "",
+                "## Текст Issue",
+                issue_text,
+                "",
+            ]
+            files.write_file(f".sdlc_agent/issue_{data.issue_number}.md", "\n".join(md))
             git.add_all()
             git.commit(f"chore: scaffold work for Issue #{data.issue_number}")
 
-        git.push("origin", branch_name, set_upstream=True)
+        # Push branch for PR (set upstream on first push)
+        git.push_set_upstream("origin", branch_name)
 
+        pr_title = f"Issue #{data.issue_number}: {issue.title}"
+        pr_body = (
+            f"Автоматический PR для Issue #{data.issue_number}.\n\n"
+            f"- Ветка: `{branch_name}`\n"
+            f"- Лимит итераций: {data.max_attempts}\n\n"
+            "См. `.sdlc_agent/tool_trace.json` для деталей."
+        )
         pr = self._gh.create_pr(
             repo_full_name=data.repo,
-            title=f"Бот: решение Issue #{data.issue_number}",
-            body=(
-                f"Автоматически созданный PR для Issue #{data.issue_number}\n\n"
-                f"Оригинальный Issue:\n\n> {issue.title}\n\n{issue.body or ''}\n"
-            ),
+            title=pr_title,
+            body=pr_body,
             head=branch_name,
             base=data.base_branch,
         )
@@ -97,37 +113,34 @@ class CodeAgent:
             self._gh.comment_on_pr(
                 data.repo,
                 pr.number,
-                "⚠️ Не удалось применить патч/пройти проверки с первой попытки. "
+                "Не удалось применить изменения/пройти проверки с первой попытки. "
                 "См. `.sdlc_agent/tool_trace.json` в ветке PR.",
             )
 
         return pr.html_url
 
-    def fix_pr(self, data: FixPrInput) -> str:
+    def fix_pr(self, data: FixPrInput) -> None:
+        """
+        Fix loop hook (best-effort).
+        Webhook service can call this when reviewer requests changes.
+        For now it re-runs the attempt with PR comments as feedback.
+        """
         pr = self._gh.get_pull(data.repo, data.pr_number)
+        branch_name = pr.head.ref
 
         trace = ToolTrace()
         files = FileTools(root=Path("."), trace=trace)
         shell = ShellTools(trace=trace)
         git = GitTools(root=Path("."), shell=shell, trace=trace)
 
-        head_ref = pr.head.ref
-        git.fetch("origin", head_ref)
-        git.checkout_new_branch(head_ref)
-        git.pull_ff_only("origin", head_ref)
+        git.fetch("origin", pr.base.ref)
+        git.checkout(branch_name)
 
-        # try to find issue number inside PR title/body
-        issue_number = _extract_issue_number(pr.title) or _extract_issue_number(pr.body)
-        issue_text = ""
-        if issue_number is not None:
-            issue = self._gh.get_issue(data.repo, issue_number)
-            issue_text = f"{issue.title}\n\n{issue.body or ''}".strip()
-
-        reviewer_feedback = _latest_reviewer_feedback(self._gh, data.repo, data.pr_number)
+        feedback = "\n".join(self._gh.list_pr_comments(data.repo, data.pr_number))[-8000:]
 
         ok = self._attempt_fix(
-            issue_text=issue_text,
-            reviewer_feedback=reviewer_feedback,
+            issue_text="",
+            reviewer_feedback=feedback,
             max_attempts=data.max_attempts,
             files=files,
             shell=shell,
@@ -136,26 +149,21 @@ class CodeAgent:
 
         files.write_file(".sdlc_agent/tool_trace.json", trace.to_json())
         git.add_all()
-        git.commit("chore: update tool trace")
+        git.commit(f"chore: tool trace for PR #{data.pr_number}")
 
         if ok:
-            git.push("origin", head_ref)
+            git.push("origin", branch_name)
+        else:
             self._gh.comment_on_pr(
                 data.repo,
                 data.pr_number,
-                "✅ Применил исправления и обновил PR. Запускаю следующий цикл CI/ревью.",
+                "Не удалось выполнить исправления в лимит итераций. "
+                "См. `.sdlc_agent/tool_trace.json`.",
             )
-            return "FIXED"
-        git.push("origin", head_ref)
-        self._gh.comment_on_pr(
-            data.repo,
-            data.pr_number,
-            "⚠️ Не удалось пройти проверки за лимит попыток. " "См. `.sdlc_agent/tool_trace.json`.",
-        )
-        return "FAILED"
 
     def _attempt_fix(
         self,
+        *,
         issue_text: str,
         reviewer_feedback: str,
         max_attempts: int,
@@ -163,102 +171,187 @@ class CodeAgent:
         shell: ShellTools,
         git: GitTools,
     ) -> bool:
-        repo_ctx = collect_repo_context(files=files)
+        ctx = collect_repo_context(files=files)
+        system_prompt = self._system_prompt()
+        base_user_prompt = self._user_prompt(
+            issue_text=issue_text,
+            reviewer_feedback=reviewer_feedback,
+            ctx_tree=ctx.tree,
+            ctx_snippets=ctx.snippets,
+        )
 
-        last_error = ""
+        def tool_runner(tool: str, args: dict[str, Any]) -> str:
+            if tool == "list_files":
+                glob = str(args.get("glob", ""))
+                if not glob:
+                    raise ValueError("list_files: missing glob")
+                return "\n".join(files.list_files(glob))
+
+            if tool == "read_file":
+                path = str(args.get("path", ""))
+                if not path:
+                    raise ValueError("read_file: missing path")
+                max_chars = int(args.get("max_chars", 4000))
+                return files.read_file(path, max_chars=max_chars)
+
+            if tool == "write_file":
+                path = str(args.get("path", ""))
+                content = args.get("content")
+                if not path or not isinstance(content, str):
+                    raise ValueError("write_file: need path and string content")
+                files.write_file(path, content)
+                return "OK"
+
+            if tool == "run_shell":
+                cmd = str(args.get("cmd", ""))
+                if not cmd:
+                    raise ValueError("run_shell: missing cmd")
+                timeout_sec = int(args.get("timeout_sec", 600))
+                return shell.run(cmd, timeout_sec=timeout_sec)
+
+            raise ValueError(f"Unknown tool: {tool}")
+
+        user_prompt = base_user_prompt
         for attempt in range(1, max_attempts + 1):
-            git.reset_hard()
+            try:
+                ok, _results, summary, last_llm_text = run_tool_loop(
+                    llm=self._llm,
+                    system_prompt=system_prompt,
+                    user_prompt=user_prompt,
+                    tool_runner=tool_runner,
+                    max_turns=8,
+                )
+            except ToolLoopError as e:
+                ok = False
+                summary = str(e)
+                last_llm_text = ""
 
-            prompt = _build_coder_prompt(
-                issue_text=issue_text,
-                reviewer_feedback=reviewer_feedback,
-                repo_tree=repo_ctx.tree,
-                repo_snippets=repo_ctx.snippets,
-                last_error=last_error,
-                attempt=attempt,
-                max_attempts=max_attempts,
+            gates_ok, gates_out = self._run_quality_gates(shell)
+
+            files.write_file(
+                f".sdlc_agent/attempt_{attempt}.md",
+                self._format_attempt_md(
+                    attempt=attempt,
+                    llm_summary=summary,
+                    llm_raw_tail=last_llm_text[-2000:] if last_llm_text else "",
+                    gates_ok=gates_ok,
+                    gates_output=gates_out,
+                ),
             )
 
-            resp = self._llm.generate(prompt).text
-            patch = _extract_patch(resp)
-            if not patch:
-                last_error = "LLM не вернул патч в требуемом формате."
-                continue
+            if ok and gates_ok:
+                git.add_all()
+                git.commit(f"feat: solve issue (attempt {attempt})")
+                return True
 
-            try:
-                git.apply_patch(patch)
-            except Exception as e:  # noqa: BLE001
-                last_error = f"Не удалось применить patch: {e}"
-                continue
-
-            # run checks
-            try:
-                shell.run("ruff check .")
-                shell.run("black --check .")
-                shell.run("mypy .")
-                shell.run("pytest")
-            except Exception as e:  # noqa: BLE001
-                last_error = str(e)
-                continue
-
-            git.add_all()
-            git.commit("feat: автоматическое исправление по задаче")
-            return True
+            user_prompt = (
+                base_user_prompt
+                + "\n\n"
+                + f"Попытка {attempt} не прошла.\n"
+                + "Вывод проверок:\n"
+                + gates_out
+                + "\n\n"
+                + "Исправь проблему. Верни JSON steps."
+            )
 
         return False
 
+    @staticmethod
+    def _run_quality_gates(shell: ShellTools) -> tuple[bool, str]:
+        cmds = [
+            "ruff check .",
+            "black --check .",
+            "mypy .",
+            "pytest",
+        ]
 
-def _extract_issue_number(text: str | None) -> int | None:
-    if not text:
-        return None
-    m = re.search(r"(?:issue\s*)?#(\d+)", text, flags=re.IGNORECASE)
-    if not m:
-        return None
-    return int(m.group(1))
+        outputs: list[str] = []
+        ok = True
+        for c in cmds:
+            try:
+                out = shell.run(c, timeout_sec=900)
+                outputs.append(f"$ {c}\n{out}\n")
+            except Exception as e:  # noqa: BLE001
+                ok = False
+                outputs.append(f"$ {c}\nFAILED: {e}\n")
+        return ok, "\n".join(outputs).strip()
 
+    @staticmethod
+    def _system_prompt() -> str:
+        return (
+            "Ты — Coding Agent (автоматизированный разработчик) внутри GitHub.\n"
+            "Твоя цель: реализовать задачу из Issue в текущем репозитории так,\n"
+            "чтобы прошли проверки.\n\n"
+            "Доступные инструменты:\n"
+            "- list_files(glob): список файлов по glob\n"
+            "- read_file(path, max_chars): чтение файла\n"
+            "- write_file(path, content): запись файла\n"
+            "  (создавай директории при необходимости)\n"
+            "- run_shell(cmd, timeout_sec): запуск команд\n"
+            "  (разрешены: ruff/black/mypy/pytest/python/pip/git)\n\n"
+            "Правила:\n"
+            "1) Делай маленькие изменения, проверяй себя.\n"
+            "2) Обязательно добейся зелёных проверок: ruff, black --check, mypy, pytest.\n"
+            "3) Не изменяй зависимости без необходимости.\n"
+            "4) Возвращай СТРОГО JSON без любого текста вокруг.\n\n"
+            "Формат ответа:\n"
+            "{\n"
+            '  "steps": [{"tool": "...", "args": {...}}, ...],\n'
+            '  "done": false,\n'
+            '  "summary": "коротко что сделано"\n'
+            "}\n"
+            "Когда всё готово и проверки зелёные: done=true.\n"
+        )
 
-def _latest_reviewer_feedback(gh: GitHubClient, repo: str, pr_number: int) -> str:
-    comments = gh.list_pr_comments(repo, pr_number)
-    for body in reversed(comments):
-        if "SDLC_VERDICT:" in body:
-            return body
-    return ""
+    @staticmethod
+    def _user_prompt(
+        *,
+        issue_text: str,
+        reviewer_feedback: str,
+        ctx_tree: str,
+        ctx_snippets: str,
+    ) -> str:
+        parts: list[str] = []
+        if issue_text.strip():
+            parts.append("Issue:\n" + issue_text.strip())
+        if reviewer_feedback.strip():
+            parts.append("Замечания Reviewer/комментарии PR:\n" + reviewer_feedback.strip())
 
+        parts.append("Дерево файлов (частично):\n" + (ctx_tree.strip() or "<empty>"))
+        parts.append("Сниппеты (частично):\n" + (ctx_snippets.strip() or "<empty>"))
 
-def _extract_patch(llm_text: str) -> str:
-    m = _PATCH_RE.search(llm_text)
-    if not m:
-        return ""
-    return m.group("body").strip() + "\n"
+        parts.append(
+            "Сначала изучи репозиторий, затем реализуй изменения, затем запусти проверки.\n"
+            "Если проверки упали — исправь и повтори.\n"
+            "Верни JSON steps."
+        )
 
+        return "\n\n---\n\n".join(parts)
 
-def _build_coder_prompt(
-    issue_text: str,
-    reviewer_feedback: str,
-    repo_tree: str,
-    repo_snippets: str,
-    last_error: str,
-    attempt: int,
-    max_attempts: int,
-) -> str:
-    return (
-        "Ты — автономный агент-разработчик.\n"
-        "Тебе нужно внести изменения в репозиторий, чтобы решить задачу.\n"
-        "Работай аккуратно: минимальные правки, тесты и линтеры должны проходить.\n\n"
-        f"Попытка: {attempt}/{max_attempts}\n\n"
-        "Описание задачи (Issue):\n"
-        f"{issue_text}\n\n"
-        "Замечания ревьюера (если есть):\n"
-        f"{reviewer_feedback}\n\n"
-        "Структура репозитория (частичная):\n"
-        f"{repo_tree}\n\n"
-        "Содержимое ключевых файлов (фрагменты):\n"
-        f"{repo_snippets}\n\n"
-        "Если в прошлой попытке была ошибка, учти её:\n"
-        f"{last_error}\n\n"
-        "Верни ТОЛЬКО unified diff (git patch) строго в формате:\n"
-        "*** BEGIN PATCH\n"
-        "<diff>\n"
-        "*** END PATCH\n\n"
-        "Никаких пояснений вне этого блока.\n"
-    )
+    @staticmethod
+    def _format_attempt_md(
+        *,
+        attempt: int,
+        llm_summary: str,
+        llm_raw_tail: str,
+        gates_ok: bool,
+        gates_output: str,
+    ) -> str:
+        status = "SUCCESS" if gates_ok else "FAIL"
+        lines: list[str] = []
+        lines.append(f"# Attempt {attempt} ({status})")
+        lines.append("")
+        lines.append("## LLM summary")
+        lines.append(llm_summary or "<empty>")
+        lines.append("")
+        if llm_raw_tail.strip():
+            lines.append("## LLM raw tail (last ~2000 chars)")
+            lines.append("```")
+            lines.append(llm_raw_tail)
+            lines.append("```")
+            lines.append("")
+        lines.append("## Quality gates output")
+        lines.append("```")
+        lines.append(gates_output or "<empty>")
+        lines.append("```")
+        return "\n".join(lines)

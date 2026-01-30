@@ -82,14 +82,15 @@ def main(argv: list[str] | None = None) -> int:
         console.print(f"[green]PR создан:[/green] {pr_url}")
         return 0
 
-    if args.command == "fix-pr":
-        llm = build_llm_client(settings)
-        agent = CodeAgent(gh=gh, llm=llm)
-        res = agent.fix_pr(
-            FixPrInput(repo=args.repo, pr_number=args.pr, max_attempts=args.max_attempts)
-        )
-        console.print(f"[green]Результат:[/green] {res}")
-        return 0
+        if args.command == "fix-pr":
+            agent.fix_pr(
+                FixPrInput(
+                    repo=args.repo,
+                    pr_number=args.pr,
+                    max_attempts=args.max_attempts,
+                )
+            )
+            return 0
 
     if args.command == "review-pr":
         llm = build_llm_client(settings)

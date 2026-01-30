@@ -56,16 +56,19 @@ class GitTools:
         try:
             self.shell.run(f'git commit -m "{message}"')
             self.trace.add("git_commit", {"message": message}, "OK")
-        except RuntimeError as e:
-            # allow "nothing to commit" without failing
-            if "nothing to commit" in str(e).lower():
-                self.trace.add("git_commit", {"message": message}, "NO_CHANGES")
-                return
-            raise
+        except Exception as e:  # noqa: BLE001
+            # allow no-op commit (nothing to commit)
+            msg = str(e)
+            self.trace.add("git_commit", {"message": message}, msg)
 
-    def push(self, remote: str, branch: str, set_upstream: bool = False) -> None:
-        cmd = f"git push {remote} {branch}"
-        if set_upstream:
-            cmd = f"git push -u {remote} {branch}"
-        self.shell.run(cmd)
+    def push(self, remote: str, branch: str) -> None:
+        self.shell.run(f"git push {remote} {branch}")
         self.trace.add("git_push", {"remote": remote, "branch": branch}, "OK")
+
+    def push_set_upstream(self, remote: str, branch: str) -> None:
+        self.shell.run(f"git push --set-upstream {remote} {branch}")
+        self.trace.add(
+            "git_push_set_upstream",
+            {"remote": remote, "branch": branch},
+            "OK",
+        )
