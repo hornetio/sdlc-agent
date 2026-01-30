@@ -31,23 +31,20 @@ class CodeAgent:
         issue = self._gh.get_issue(data.repo, data.issue_number)
 
         branch_name = f"agent/issue-{data.issue_number}"
-        pr_title = f"Agent: implement Issue #{data.issue_number}"
+        pr_title = f"Бот: решение Issue #{data.issue_number}"
         pr_body = (
-            f"Auto-generated PR for Issue #{data.issue_number}\n\n"
-            f"Original issue:\n\n"
+            f"Автоматически созданный PR для Issue #{data.issue_number}\n\n"
+            f"Оригинальный Issue:\n\n"
             f"> {issue.title}\n\n"
             f"{issue.body or ''}\n"
         )
 
-        # git setup
         self._run(["git", "fetch", "origin", data.base_branch])
         self._run(["git", "checkout", data.base_branch])
         self._run(["git", "pull", "--ff-only", "origin", data.base_branch])
 
-        # create/update branch
         self._run(["git", "checkout", "-B", branch_name])
 
-        # write artifact file (visible change)
         out_dir = Path(".sdlc_agent")
         out_dir.mkdir(parents=True, exist_ok=True)
         out_path = out_dir / f"issue_{data.issue_number}.md"
@@ -59,16 +56,13 @@ class CodeAgent:
         )
 
         self._run(["git", "add", str(out_path)])
-        # commit can be no-op if file unchanged
         self._run(
             ["git", "commit", "-m", f"chore: scaffold work for Issue #{data.issue_number}"],
             allow_fail=True,
         )
 
-        # push (Actions uses GITHUB_TOKEN; local uses configured credentials)
         self._run(["git", "push", "-u", "origin", branch_name])
 
-        # open PR (idempotency: if PR exists, create_pull will fail; for MVP we keep it simple)
         pr = self._gh.create_pr(
             repo_full_name=data.repo,
             title=pr_title,
@@ -76,7 +70,6 @@ class CodeAgent:
             head=branch_name,
             base=data.base_branch,
         )
-
         return pr.html_url
 
     @staticmethod

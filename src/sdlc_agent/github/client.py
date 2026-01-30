@@ -1,16 +1,9 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
-
 from github import Github
 from github.Issue import Issue
 from github.PullRequest import PullRequest
 from github.Repository import Repository
-
-
-@dataclass(frozen=True)
-class RepoRef:
-    full_name: str  # "owner/repo"
 
 
 class GitHubClient:
@@ -26,6 +19,17 @@ class GitHubClient:
         repo = self.get_repo(repo_full_name)
         return repo.get_issue(number=issue_number)
 
+    def get_pull(self, repo_full_name: str, pr_number: int) -> PullRequest:
+        repo = self.get_repo(repo_full_name)
+        return repo.get_pull(number=pr_number)
+
+    def find_open_pr_by_head_sha(self, repo_full_name: str, head_sha: str) -> PullRequest | None:
+        repo = self.get_repo(repo_full_name)
+        for pr in repo.get_pulls(state="open"):
+            if pr.head.sha == head_sha:
+                return pr
+        return None
+
     def create_pr(
         self,
         repo_full_name: str,
@@ -36,3 +40,12 @@ class GitHubClient:
     ) -> PullRequest:
         repo = self.get_repo(repo_full_name)
         return repo.create_pull(title=title, body=body, head=head, base=base)
+
+    def comment_on_pr(self, repo_full_name: str, pr_number: int, body: str) -> None:
+        pr = self.get_pull(repo_full_name, pr_number)
+        pr.create_issue_comment(body)
+
+    def review_pr(self, repo_full_name: str, pr_number: int, body: str) -> None:
+        pr = self.get_pull(repo_full_name, pr_number)
+        # Event COMMENT = code review без approve/request_changes (безопаснее для правил веток)
+        pr.create_review(body=body, event="COMMENT")

@@ -5,8 +5,9 @@ import os
 
 from rich.console import Console
 
-from sdlc_agent.agents import CodeAgent
+from sdlc_agent.agents import CodeAgent, ReviewerAgent
 from sdlc_agent.agents.code_agent import CodeAgentInput
+from sdlc_agent.agents.reviewer_agent import ReviewerInput
 from sdlc_agent.config import Settings
 from sdlc_agent.github.client import GitHubClient
 from sdlc_agent.llm import build_llm_client
@@ -30,6 +31,11 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--issue", required=True, type=int, help="Issue number")
     p_run.add_argument("--base", default="main", help="Base branch (default: main)")
 
+    p_rev = sub.add_parser("review-pr", help="Post AI review into PR")
+    p_rev.add_argument("--repo", required=True, help="owner/repo")
+    p_rev.add_argument("--pr", required=True, type=int, help="PR number")
+    p_rev.add_argument("--ci", default=None, help="CI conclusion (success|failure|...)")
+
     args = parser.parse_args(argv)
 
     settings = Settings()
@@ -42,7 +48,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "doctor":
-        console.print("[green]OK[/green] CLI is working")
+        console.print("[green]OK[/green] CLI работает")
         console.print(f"LLM provider: {settings.llm_provider}")
         console.print(f"LLM base url: {settings.llm_base_url}")
         console.print(f"LLM model: {settings.llm_model}")
@@ -54,15 +60,22 @@ def main(argv: list[str] | None = None) -> int:
         console.print(resp.text)
         return 0
 
-    if args.command == "run-issue":
-        token = os.getenv("GITHUB_TOKEN") or ""
-        gh = GitHubClient(token=token)
-        agent = CodeAgent(gh=gh)
+    token = os.getenv("GITHUB_TOKEN") or ""
+    gh = GitHubClient(token=token)
 
+    if args.command == "run-issue":
+        agent = CodeAgent(gh=gh)
         pr_url = agent.run(
             CodeAgentInput(repo=args.repo, issue_number=args.issue, base_branch=args.base)
         )
-        console.print(f"[green]PR created:[/green] {pr_url}")
+        console.print(f"[green]PR создан:[/green] {pr_url}")
+        return 0
+
+    if args.command == "review-pr":
+        llm = build_llm_client(settings)
+        reviewer = ReviewerAgent(gh=gh, llm=llm)
+        reviewer.run(ReviewerInput(repo=args.repo, pr_number=args.pr, ci_conclusion=args.ci))
+        console.print("[green]Ревью опубликовано.[/green]")
         return 0
 
     return 0

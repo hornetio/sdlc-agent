@@ -1,12 +1,13 @@
-name: AI Reviewer (stub)
+name: AI Reviewer
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
 
 permissions:
-  pull-requests: write
   contents: read
+  pull-requests: write
 
 jobs:
   reviewer:
@@ -18,9 +19,40 @@ jobs:
         with:
           python-version: "3.11"
 
-      - run: |
+      - name: Install
+        run: |
           pip install -U pip
           pip install -e ".[dev]"
 
-      - run: |
-          echo "Reviewer stub: no-op"
+      - name: Find PR and post review
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          LLM_TEMPERATURE: ${{ vars.LLM_TEMPERATURE }}
+        run: |
+          python - << 'PY'
+          import os
+          from sdlc_agent.github.client import GitHubClient
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          sha = os.environ["GITHUB_SHA"]
+          conclusion = os.environ.get("CONCLUSION", "unknown")
+
+          token = os.environ["GITHUB_TOKEN"]
+          gh = GitHubClient(token)
+
+          pr = gh.find_open_pr_by_head_sha(repo, sha)
+          if pr is None:
+              print("No open PR for sha:", sha)
+              raise SystemExit(0)
+
+          os.system(f"agentctl review-pr --repo {repo} --pr {pr.number} --ci {conclusion}")
+          PY
+        shell: bash
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.event.workflow_run.head_sha }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
