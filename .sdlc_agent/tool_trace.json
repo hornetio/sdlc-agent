@@ -1,0 +1,444 @@
+[
+  {
+    "ts": "2026-01-30T15:24:50.528571Z",
+    "tool": "run_shell",
+    "args": {
+      "cmd": "git fetch origin main",
+      "timeout_sec": 600
+    },
+    "result": "From https://github.com/hornetio/sdlc-agent\n * branch            main       -> FETCH_HEAD"
+  },
+  {
+    "ts": "2026-01-30T15:24:50.528595Z",
+    "tool": "git_fetch",
+    "args": {
+      "remote": "origin",
+      "ref": "main"
+    },
+    "result": "OK"
+  },
+  {
+    "ts": "2026-01-30T15:24:50.592232Z",
+    "tool": "run_shell",
+    "args": {
+      "cmd": "git checkout main",
+      "timeout_sec": 600
+    },
+    "result": "Your branch is up to date with 'origin/main'.\n\nAlready on 'main'"
+  },
+  {
+    "ts": "2026-01-30T15:24:50.592250Z",
+    "tool": "git_checkout",
+    "args": {
+      "ref": "main"
+    },
+    "result": "OK"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.636496Z",
+    "tool": "run_shell",
+    "args": {
+      "cmd": "git pull --ff-only origin main",
+      "timeout_sec": 600
+    },
+    "result": "Already up to date.\n\nFrom https://github.com/hornetio/sdlc-agent\n * branch            main       -> FETCH_HEAD"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.636514Z",
+    "tool": "git_pull_ff_only",
+    "args": {
+      "remote": "origin",
+      "branch": "main"
+    },
+    "result": "OK"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.695656Z",
+    "tool": "run_shell",
+    "args": {
+      "cmd": "git checkout -B agent/issue-14",
+      "timeout_sec": 600
+    },
+    "result": "Switched to a new branch 'agent/issue-14'"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.695674Z",
+    "tool": "git_checkout_new_branch",
+    "args": {
+      "name": "agent/issue-14"
+    },
+    "result": "OK"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.698221Z",
+    "tool": "list_files",
+    "args": {
+      "glob": "src/**/*.py"
+    },
+    "result": [
+      "src/sdlc_agent/__init__.py",
+      "src/sdlc_agent/agents/__init__.py",
+      "src/sdlc_agent/agents/code_agent.py",
+      "src/sdlc_agent/agents/reviewer_agent.py",
+      "src/sdlc_agent/cli.py",
+      "src/sdlc_agent/config.py",
+      "src/sdlc_agent/context.py",
+      "src/sdlc_agent/github/__init__.py",
+      "src/sdlc_agent/github/app_auth.py",
+      "src/sdlc_agent/github/client.py",
+      "src/sdlc_agent/github/reviewing.py",
+      "src/sdlc_agent/llm/__init__.py",
+      "src/sdlc_agent/llm/base.py",
+      "src/sdlc_agent/llm/factory.py",
+      "src/sdlc_agent/llm/mock.py",
+      "src/sdlc_agent/llm/openai_compat.py",
+      "src/sdlc_agent/logging.py",
+      "src/sdlc_agent/tools/__init__.py",
+      "src/sdlc_agent/tools/file_tools.py",
+      "src/sdlc_agent/tools/git_tools.py",
+      "src/sdlc_agent/tools/shell_tools.py",
+      "src/sdlc_agent/tools/test_tools_smoke.py",
+      "src/sdlc_agent/tools/trace.py",
+      "src/sdlc_agent/webhook/__init__.py",
+      "src/sdlc_agent/webhook/__main__.py",
+      "src/sdlc_agent/webhook/app.py",
+      "src/sdlc_agent/webhook/security.py",
+      "src/sdlc_agent/webhook/workspace.py"
+    ]
+  },
+  {
+    "ts": "2026-01-30T15:24:51.698647Z",
+    "tool": "list_files",
+    "args": {
+      "glob": "tests/**/*.py"
+    },
+    "result": [
+      "tests/test_code_agent_import.py",
+      "tests/test_context.py",
+      "tests/test_llm_factory.py",
+      "tests/test_reviewer_import.py",
+      "tests/test_smoke.py"
+    ]
+  },
+  {
+    "ts": "2026-01-30T15:24:51.702576Z",
+    "tool": "list_files",
+    "args": {
+      "glob": "src/**/*.py"
+    },
+    "result": [
+      "src/sdlc_agent/__init__.py",
+      "src/sdlc_agent/agents/__init__.py",
+      "src/sdlc_agent/agents/code_agent.py",
+      "src/sdlc_agent/agents/reviewer_agent.py",
+      "src/sdlc_agent/cli.py",
+      "src/sdlc_agent/config.py",
+      "src/sdlc_agent/context.py",
+      "src/sdlc_agent/github/__init__.py",
+      "src/sdlc_agent/github/app_auth.py",
+      "src/sdlc_agent/github/client.py",
+      "src/sdlc_agent/github/reviewing.py",
+      "src/sdlc_agent/llm/__init__.py",
+      "src/sdlc_agent/llm/base.py",
+      "src/sdlc_agent/llm/factory.py",
+      "src/sdlc_agent/llm/mock.py",
+      "src/sdlc_agent/llm/openai_compat.py",
+      "src/sdlc_agent/logging.py",
+      "src/sdlc_agent/tools/__init__.py",
+      "src/sdlc_agent/tools/file_tools.py",
+      "src/sdlc_agent/tools/git_tools.py",
+      "src/sdlc_agent/tools/shell_tools.py",
+      "src/sdlc_agent/tools/test_tools_smoke.py",
+      "src/sdlc_agent/tools/trace.py",
+      "src/sdlc_agent/webhook/__init__.py",
+      "src/sdlc_agent/webhook/__main__.py",
+      "src/sdlc_agent/webhook/app.py",
+      "src/sdlc_agent/webhook/security.py",
+      "src/sdlc_agent/webhook/workspace.py"
+    ]
+  },
+  {
+    "ts": "2026-01-30T15:24:51.702958Z",
+    "tool": "list_files",
+    "args": {
+      "glob": "tests/**/*.py"
+    },
+    "result": [
+      "tests/test_code_agent_import.py",
+      "tests/test_context.py",
+      "tests/test_llm_factory.py",
+      "tests/test_reviewer_import.py",
+      "tests/test_smoke.py"
+    ]
+  },
+  {
+    "ts": "2026-01-30T15:24:51.703169Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/__init__.py",
+      "max_chars": 2000
+    },
+    "result": "__version__ = \"0.1.0\"\n"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.703345Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/agents/__init__.py",
+      "max_chars": 2000
+    },
+    "result": "from .code_agent import CodeAgent\nfrom .reviewer_agent import ReviewerAgent\n\n__all__ = [\"CodeAgent\", \"ReviewerAgent\"]\n"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.703579Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/agents/code_agent.py",
+      "max_chars": 2000
+    },
+    "result": "from __future__ import annotations\n\nimport re\nfrom dataclasses import dataclass\nfrom pathlib import Path\n\nfrom sdlc_agent.context import collect_repo_context\nfrom sdlc_agent.github.client import GitHubClient\nfrom sdlc_agent.llm.base import LLMClient\nfrom sdlc_agent.tools import FileTools, GitTools, ShellTools, ToolTrace\n\n\n@dataclass(frozen=True)\nclass CodeAgentInput:\n    repo: str\n    issue_number: int\n    base_branch: str = \"main\"\n    max_attempts: int = 3\n\n\n@dataclass(frozen=True)\nclass FixPrInput:\n    repo: str\n    pr_number: int\n    max_attempts: int = 3\n\n\n_PATCH_RE = re.compile(\n    r\"\\*\\*\\*\\s*BEGIN PATCH\\s*\\n(?P<body>.*)\\n\\*\\*\\*\\s*END PATCH\\s*\",\n    re.DOTALL,\n)\n\n\nclass CodeAgent:\n    def __init__(self, gh: GitHubClient, llm: LLMClient) -> None:\n        self._gh = gh\n        self._llm = llm\n\n    def run_issue(self, data: CodeAgentInput) -> str:\n        issue = self._gh.get_issue(data.repo, data.issue_number)\n        branch_name = f\"agent/issue-{data.issue_number}\"\n\n        trace = ToolTrace()\n        files = FileTools(root=Path(\".\"), trace=trace)\n        shell = ShellTools(trace=trace)\n        git = GitTools(root=Path(\".\"), shell=shell, trace=trace)\n\n        git.fetch(\"origin\", data.base_branch)\n        git.checkout(data.base_branch)\n        git.pull_ff_only(\"origin\", data.base_branch)\n        git.checkout_new_branch(branch_name)\n\n        issue_text = f\"{issue.title}\\n\\n{issue.body or ''}\".strip()\n\n        ok = self._attempt_fix(\n            issue_text=issue_text,\n            reviewer_feedback=\"\",\n            max_attempts=data.max_attempts,\n            files=files,\n            shell=shell,\n            git=git,\n        )\n\n        # always write trace\n        files.write_file(\".sdlc_agent/tool_trace.json\", trace.to_json())\n        git.add_all()\n        git.commit(f\"chore: tool trace for Issue #{data.issue_number}\")\n\n        if not ok:\n            # fallback: add visible scaffold file so PR exists\n            files.write_file(\n                f\".sdlc_agent/issue_\n...TRUNCATED..."
+  },
+  {
+    "ts": "2026-01-30T15:24:51.703796Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/agents/reviewer_agent.py",
+      "max_chars": 2000
+    },
+    "result": "from __future__ import annotations\n\nfrom dataclasses import dataclass\nfrom pathlib import Path\n\nfrom sdlc_agent.context import collect_repo_context\nfrom sdlc_agent.github.client import GitHubClient\nfrom sdlc_agent.github.reviewing import extract_issue_number\nfrom sdlc_agent.llm.base import LLMClient\nfrom sdlc_agent.tools import FileTools, ToolTrace\n\n\n@dataclass(frozen=True)\nclass ReviewerInput:\n    repo: str\n    pr_number: int\n    ci_conclusion: str | None = None  # success|failure|cancelled|... best-effort\n\n\nclass ReviewerAgent:\n    def __init__(self, gh: GitHubClient, llm: LLMClient) -> None:\n        self._gh = gh\n        self._llm = llm\n\n    def run(self, data: ReviewerInput) -> None:\n        pr = self._gh.get_pull(data.repo, data.pr_number)\n\n        issue_number = extract_issue_number(pr.title) or extract_issue_number(pr.body)\n        issue_text = \"\"\n        if issue_number is not None:\n            issue = self._gh.get_issue(data.repo, issue_number)\n            issue_text = f\"Issue #{issue_number}: {issue.title}\\n\\n{issue.body or ''}\".strip()\n\n        pr_files = list(pr.get_files())\n        changes_preview_parts: list[str] = []\n        for f in pr_files[:20]:\n            patch = getattr(f, \"patch\", \"\") or \"\"\n            if len(patch) > 2000:\n                patch = patch[:2000] + \"\\n...TRUNCATED...\"\n            changes_preview_parts.append(\n                f\"FILE: {f.filename}\\n\"\n                f\"STATUS: {f.status}\\n\"\n                f\"ADD:{f.additions} DEL:{f.deletions}\\n\"\n                f\"PATCH:\\n{patch}\"\n            )\n\n        changes_preview = \"\\n\\n---\\n\\n\".join(changes_preview_parts).strip()\n\n        # NEW: repo context from checked-out workspace (Actions has full repo)\n        trace = ToolTrace()\n        repo_files = FileTools(root=Path(\".\"), trace=trace)\n        repo_ctx = collect_repo_context(files=repo_files)\n        ci = (data.ci_conclusion or \"\").strip() or \"unknown\"\n        prompt = self._build_prompt(\n            issue_text=issue_text,\n           \n...TRUNCATED..."
+  },
+  {
+    "ts": "2026-01-30T15:24:51.703996Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/cli.py",
+      "max_chars": 2000
+    },
+    "result": "from __future__ import annotations\n\nimport argparse\nimport os\n\nfrom rich.console import Console\n\nfrom sdlc_agent.agents.code_agent import CodeAgent, CodeAgentInput, FixPrInput\nfrom sdlc_agent.agents.reviewer_agent import ReviewerAgent, ReviewerInput\nfrom sdlc_agent.config import Settings\nfrom sdlc_agent.github.client import GitHubClient\nfrom sdlc_agent.llm import build_llm_client\nfrom sdlc_agent.logging import setup_logging\n\nconsole = Console()\n\n\ndef main(argv: list[str] | None = None) -> int:\n    parser = argparse.ArgumentParser(prog=\"agentctl\")\n    sub = parser.add_subparsers(dest=\"command\", required=True)\n\n    sub.add_parser(\"version\")\n    sub.add_parser(\"doctor\")\n\n    p_llm = sub.add_parser(\"llm-ping\", help=\"Call LLM with a tiny prompt (debug)\")\n    p_llm.add_argument(\"--prompt\", default=\"Ответь одним словом: ОК\")\n\n    p_run = sub.add_parser(\"run-issue\", help=\"Create/solve PR from an Issue\")\n    p_run.add_argument(\"--repo\", required=True, help=\"owner/repo\")\n    p_run.add_argument(\"--issue\", required=True, type=int, help=\"Issue number\")\n    p_run.add_argument(\"--base\", default=\"main\", help=\"Base branch (default: main)\")\n    p_run.add_argument(\"--max-attempts\", type=int, default=3)\n\n    p_fix = sub.add_parser(\"fix-pr\", help=\"Apply fixes in existing PR based on reviewer feedback\")\n    p_fix.add_argument(\"--repo\", required=True, help=\"owner/repo\")\n    p_fix.add_argument(\"--pr\", required=True, type=int, help=\"PR number\")\n    p_fix.add_argument(\"--max-attempts\", type=int, default=3)\n\n    p_rev = sub.add_parser(\"review-pr\", help=\"Post AI review into PR\")\n    p_rev.add_argument(\"--repo\", required=True, help=\"owner/repo\")\n    p_rev.add_argument(\"--pr\", required=True, type=int, help=\"PR number\")\n    p_rev.add_argument(\"--ci\", default=None, help=\"CI conclusion (success|failure|...)\")\n\n    args = parser.parse_args(argv)\n\n    settings = Settings()\n    setup_logging(settings.log_level)\n\n    if args.command == \"version\":\n        from sdlc_agent import __version__\n\n        cons\n...TRUNCATED..."
+  },
+  {
+    "ts": "2026-01-30T15:24:51.704175Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/config.py",
+      "max_chars": 2000
+    },
+    "result": "from __future__ import annotations\n\nfrom pydantic_settings import BaseSettings, SettingsConfigDict\n\n\nclass Settings(BaseSettings):\n    model_config = SettingsConfigDict(env_file=\".env\", extra=\"ignore\")\n\n    log_level: str = \"INFO\"\n\n    # GitHub App (later)\n    github_app_id: str | None = None\n    github_installation_id: str | None = None\n    github_private_key_pem: str | None = None\n\n    # LLM (OpenAI-compatible)\n    llm_provider: str = \"mock\"\n    llm_api_key: str | None = None\n    llm_base_url: str | None = None\n    llm_model: str | None = None\n    llm_temperature: float = 0.2\n"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.704350Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/context.py",
+      "max_chars": 2000
+    },
+    "result": "from __future__ import annotations\n\nfrom dataclasses import dataclass\n\nfrom sdlc_agent.tools.file_tools import FileTools\n\n\n@dataclass(frozen=True)\nclass RepoContext:\n    tree: str\n    snippets: str\n\n\ndef collect_repo_context(\n    files: FileTools,\n    include_globs: tuple[str, ...] = (\n        \"src/**/*.py\",\n        \"tests/**/*.py\",\n        \"README.md\",\n        \"pyproject.toml\",\n    ),\n    max_files: int = 25,\n    max_chars_per_file: int = 2000,\n) -> RepoContext:\n    all_paths: list[str] = []\n    for g in include_globs:\n        all_paths.extend(files.list_files(g) if (\"*\" in g or \"?\" in g) else [g])\n\n    # unique, keep order\n    seen: set[str] = set()\n    uniq: list[str] = []\n    for p in all_paths:\n        if p not in seen:\n            seen.add(p)\n            uniq.append(p)\n\n    picked = [p for p in uniq if (files.root / p).exists()][:max_files]\n\n    tree_lines: list[str] = []\n    for g in (\"src/**/*.py\", \"tests/**/*.py\"):\n        for p in files.list_files(g)[:200]:\n            tree_lines.append(p)\n    tree = \"\\n\".join(tree_lines)\n\n    parts: list[str] = []\n    for p in picked:\n        if not (files.root / p).exists():\n            continue\n        text = files.read_file(p, max_chars=max_chars_per_file)\n        if text.strip():\n            parts.append(f\"=== {p} ===\\n{text}\")\n\n    snippets = \"\\n\\n\".join(parts).strip()\n    return RepoContext(tree=tree, snippets=snippets)\n"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.704527Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/github/__init__.py",
+      "max_chars": 2000
+    },
+    "result": "from .client import GitHubClient\n\n__all__ = [\"GitHubClient\"]\n"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.704704Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/github/app_auth.py",
+      "max_chars": 2000
+    },
+    "result": "from __future__ import annotations\n\nimport os\nfrom dataclasses import dataclass\n\nfrom github import Github\nfrom github.GithubIntegration import GithubIntegration\n\n\n@dataclass(frozen=True)\nclass AppAuthSettings:\n    app_id: int\n    private_key_pem: str\n\n\ndef _load_private_key_from_env() -> str:\n    \"\"\"\n    Supports:\n    - multiline PEM in env (with real newlines)\n    - PEM with \\\\n escapes\n    \"\"\"\n    raw = os.getenv(\"GITHUB_APP_PRIVATE_KEY\", \"\").strip()\n    if not raw:\n        raise RuntimeError(\"GITHUB_APP_PRIVATE_KEY is not set\")\n    return raw.replace(\"\\\\n\", \"\\n\")\n\n\ndef load_app_auth_settings() -> AppAuthSettings:\n    app_id_raw = os.getenv(\"GITHUB_APP_ID\", \"\").strip()\n    if not app_id_raw:\n        raise RuntimeError(\"GITHUB_APP_ID is not set\")\n    return AppAuthSettings(app_id=int(app_id_raw), private_key_pem=_load_private_key_from_env())\n\n\ndef make_installation_github(installation_id: int) -> Github:\n    \"\"\"\n    Returns PyGithub client authenticated as GitHub App installation.\n    \"\"\"\n    s = load_app_auth_settings()\n    integ = GithubIntegration(s.app_id, s.private_key_pem)\n    token = integ.get_access_token(installation_id).token\n    return Github(token)\n"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.704892Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/github/client.py",
+      "max_chars": 2000
+    },
+    "result": "from __future__ import annotations\n\nfrom github import Github\nfrom github.Issue import Issue\nfrom github.PullRequest import PullRequest\nfrom github.Repository import Repository\n\n\nclass GitHubClient:\n    def __init__(self, token: str) -> None:\n        if not token:\n            raise ValueError(\"GitHub token is required (GITHUB_TOKEN or Actions GITHUB_TOKEN).\")\n        self._gh = Github(token)\n\n    def get_repo(self, repo_full_name: str) -> Repository:\n        return self._gh.get_repo(repo_full_name)\n\n    def get_issue(self, repo_full_name: str, issue_number: int) -> Issue:\n        repo = self.get_repo(repo_full_name)\n        return repo.get_issue(number=issue_number)\n\n    def get_pull(self, repo_full_name: str, pr_number: int) -> PullRequest:\n        repo = self.get_repo(repo_full_name)\n        return repo.get_pull(number=pr_number)\n\n    def find_open_pr_by_head_sha(self, repo_full_name: str, head_sha: str) -> PullRequest | None:\n        repo = self.get_repo(repo_full_name)\n        for pr in repo.get_pulls(state=\"open\"):\n            if pr.head.sha == head_sha:\n                return pr\n        return None\n\n    def create_pr(\n        self,\n        repo_full_name: str,\n        title: str,\n        body: str,\n        head: str,\n        base: str = \"main\",\n    ) -> PullRequest:\n        repo = self.get_repo(repo_full_name)\n        return repo.create_pull(title=title, body=body, head=head, base=base)\n\n    def comment_on_pr(self, repo_full_name: str, pr_number: int, body: str) -> None:\n        pr = self.get_pull(repo_full_name, pr_number)\n        pr.create_issue_comment(body)\n\n    def review_pr(self, repo_full_name: str, pr_number: int, body: str) -> None:\n        pr = self.get_pull(repo_full_name, pr_number)\n        # Event COMMENT = code review без approve/request_changes (безопаснее для правил веток)\n        pr.create_review(body=body, event=\"COMMENT\")\n\n    def list_pr_comments(self, repo_full_name: str, pr_number: int) -> list[str]:\n        pr = self.get_pull(repo_full_n\n...TRUNCATED..."
+  },
+  {
+    "ts": "2026-01-30T15:24:51.705070Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/github/reviewing.py",
+      "max_chars": 2000
+    },
+    "result": "from __future__ import annotations\n\nimport re\n\n\ndef extract_issue_number(text: str | None) -> int | None:\n    \"\"\"\n    Best-effort parse for \"Issue #123\" or \"#123\" in PR title/body.\n    \"\"\"\n    if not text:\n        return None\n    m = re.search(r\"(?:issue\\s*)?#(\\d+)\", text, flags=re.IGNORECASE)\n    if not m:\n        return None\n    return int(m.group(1))\n"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.705238Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/llm/__init__.py",
+      "max_chars": 2000
+    },
+    "result": "from .base import LLMClient, LLMError, LLMResponse\nfrom .factory import build_llm_client\n\n__all__ = [\"LLMClient\", \"LLMError\", \"LLMResponse\", \"build_llm_client\"]\n"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.705406Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/llm/base.py",
+      "max_chars": 2000
+    },
+    "result": "from __future__ import annotations\n\nfrom dataclasses import dataclass\n\n\nclass LLMError(RuntimeError):\n    pass\n\n\n@dataclass(frozen=True)\nclass LLMResponse:\n    text: str\n\n\nclass LLMClient:\n    def generate(self, prompt: str) -> LLMResponse:\n        raise NotImplementedError\n"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.705583Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/llm/factory.py",
+      "max_chars": 2000
+    },
+    "result": "from __future__ import annotations\n\nfrom sdlc_agent.config import Settings\n\nfrom .base import LLMClient, LLMError\nfrom .mock import MockLLMClient\nfrom .openai_compat import OpenAICompatClient, OpenAICompatConfig\n\n\ndef build_llm_client(settings: Settings) -> LLMClient:\n    provider = (settings.llm_provider or \"mock\").lower()\n\n    if provider == \"mock\":\n        return MockLLMClient()\n\n    if provider in {\"openai_compat\", \"openai-compatible\", \"openai\"}:\n        cfg = OpenAICompatConfig(\n            api_key=settings.llm_api_key or \"\",\n            base_url=settings.llm_base_url or \"\",\n            model=settings.llm_model or \"\",\n            temperature=settings.llm_temperature,\n        )\n        return OpenAICompatClient(cfg)\n\n    raise LLMError(f\"Unsupported LLM_PROVIDER: {provider}\")\n"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.705751Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/llm/mock.py",
+      "max_chars": 2000
+    },
+    "result": "from __future__ import annotations\n\nfrom .base import LLMClient, LLMResponse\n\n\nclass MockLLMClient(LLMClient):\n    def __init__(self, fixed_text: str = \"OK\") -> None:\n        self._fixed_text = fixed_text\n\n    def generate(self, prompt: str) -> LLMResponse:\n        _ = prompt\n        return LLMResponse(text=self._fixed_text)\n"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.705931Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/llm/openai_compat.py",
+      "max_chars": 2000
+    },
+    "result": "from __future__ import annotations\n\nfrom dataclasses import dataclass\n\nfrom langchain_openai import ChatOpenAI\n\nfrom .base import LLMClient, LLMError, LLMResponse\n\n\n@dataclass(frozen=True)\nclass OpenAICompatConfig:\n    api_key: str\n    base_url: str\n    model: str\n    temperature: float = 0.2\n\n\nclass OpenAICompatClient(LLMClient):\n    \"\"\"\n    Universal client for OpenAI-compatible chat endpoints via LangChain.\n    Works with OpenRouter, Together, self-hosted gateways, etc.\n    \"\"\"\n\n    def __init__(self, cfg: OpenAICompatConfig) -> None:\n        if not cfg.api_key:\n            raise LLMError(\"LLM_API_KEY is required\")\n        if not cfg.base_url:\n            raise LLMError(\"LLM_BASE_URL is required\")\n        if not cfg.model:\n            raise LLMError(\"LLM_MODEL is required\")\n\n        self._llm = ChatOpenAI(\n            api_key=cfg.api_key,  # type: ignore[arg-type]\n            base_url=cfg.base_url,\n            model=cfg.model,\n            temperature=cfg.temperature,\n        )\n\n    def generate(self, prompt: str) -> LLMResponse:\n        try:\n            resp = self._llm.invoke(prompt)\n        except Exception as e:  # noqa: BLE001\n            err_text = str(e)\n            if \"Error code: 429\" in err_text:\n                return LLMResponse(\n                    text=(\n                        \"LLM временно недоступна (429 rate limit). \"\n                        \"Повторите позже или смените модель.\"\n                    )\n                )\n            raise LLMError(f\"LLM call failed: {e}\") from e\n\n        text = getattr(resp, \"content\", \"\")\n        if not isinstance(text, str):\n            text = str(text)\n\n        return LLMResponse(text=text.strip())\n"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.706103Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/logging.py",
+      "max_chars": 2000
+    },
+    "result": "import logging\n\n\ndef setup_logging(level: str = \"INFO\") -> None:\n    logging.basicConfig(\n        level=getattr(logging, level.upper(), logging.INFO),\n        format=\"%(asctime)s %(levelname)s %(name)s: %(message)s\",\n    )\n"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.706271Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/tools/__init__.py",
+      "max_chars": 2000
+    },
+    "result": "from .file_tools import FileTools\nfrom .git_tools import GitTools\nfrom .shell_tools import ShellTools\nfrom .trace import ToolTrace\n\n__all__ = [\"FileTools\", \"GitTools\", \"ShellTools\", \"ToolTrace\"]\n"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.706442Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/tools/file_tools.py",
+      "max_chars": 2000
+    },
+    "result": "from __future__ import annotations\n\nfrom dataclasses import dataclass\nfrom pathlib import Path\n\nfrom sdlc_agent.tools.trace import ToolTrace\n\n\n@dataclass\nclass FileTools:\n    root: Path\n    trace: ToolTrace\n\n    def list_files(self, glob: str) -> list[str]:\n        files = sorted([p.as_posix() for p in self.root.glob(glob) if p.is_file()])\n        self.trace.add(\"list_files\", {\"glob\": glob}, files[:200])\n        return files\n\n    def read_file(self, path: str, max_chars: int = 4000) -> str:\n        fp = self.root / path\n        text = fp.read_text(encoding=\"utf-8\", errors=\"ignore\")\n        if len(text) > max_chars:\n            text = text[:max_chars] + \"\\n...TRUNCATED...\"\n        self.trace.add(\"read_file\", {\"path\": path, \"max_chars\": max_chars}, text)\n        return text\n\n    def write_file(self, path: str, content: str) -> None:\n        fp = self.root / path\n        fp.parent.mkdir(parents=True, exist_ok=True)\n        fp.write_text(content, encoding=\"utf-8\")\n        self.trace.add(\"write_file\", {\"path\": path, \"len\": len(content)}, \"OK\")\n"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.706621Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/tools/git_tools.py",
+      "max_chars": 2000
+    },
+    "result": "from __future__ import annotations\n\nfrom dataclasses import dataclass\nfrom pathlib import Path\n\nfrom sdlc_agent.tools.shell_tools import ShellTools\nfrom sdlc_agent.tools.trace import ToolTrace\n\n\n@dataclass\nclass GitTools:\n    root: Path\n    shell: ShellTools\n    trace: ToolTrace\n\n    def reset_hard(self) -> None:\n        self.shell.run(\"git reset --hard\")\n        self.trace.add(\"git_reset_hard\", {}, \"OK\")\n\n    def checkout(self, ref: str) -> None:\n        self.shell.run(f\"git checkout {ref}\")\n        self.trace.add(\"git_checkout\", {\"ref\": ref}, \"OK\")\n\n    def checkout_new_branch(self, name: str) -> None:\n        self.shell.run(f\"git checkout -B {name}\")\n        self.trace.add(\"git_checkout_new_branch\", {\"name\": name}, \"OK\")\n\n    def fetch(self, remote: str, ref: str) -> None:\n        self.shell.run(f\"git fetch {remote} {ref}\")\n        self.trace.add(\"git_fetch\", {\"remote\": remote, \"ref\": ref}, \"OK\")\n\n    def pull_ff_only(self, remote: str, branch: str) -> None:\n        self.shell.run(f\"git pull --ff-only {remote} {branch}\")\n        self.trace.add(\"git_pull_ff_only\", {\"remote\": remote, \"branch\": branch}, \"OK\")\n\n    def apply_patch(self, diff_text: str) -> str:\n        agent_dir = self.root / \".sdlc_agent\"\n        agent_dir.mkdir(parents=True, exist_ok=True)\n        patch_path = agent_dir / \"patch.diff\"\n        patch_path.write_text(diff_text, encoding=\"utf-8\")\n\n        try:\n            self.shell.run(\"git apply --whitespace=fix .sdlc_agent/patch.diff\")\n        except Exception as e:  # noqa: BLE001\n            msg = str(e)\n            self.trace.add(\"git_apply\", {\"path\": str(patch_path)}, msg)\n            raise\n        self.trace.add(\"git_apply\", {\"path\": str(patch_path)}, \"OK\")\n        return str(patch_path)\n\n    def add_all(self) -> None:\n        self.shell.run(\"git add -A\")\n        self.trace.add(\"git_add_all\", {}, \"OK\")\n\n    def commit(self, message: str) -> None:\n        try:\n            self.shell.run(f'git commit -m \"{message}\"')\n            self.trace.add(\"gi\n...TRUNCATED..."
+  },
+  {
+    "ts": "2026-01-30T15:24:51.706803Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/tools/shell_tools.py",
+      "max_chars": 2000
+    },
+    "result": "from __future__ import annotations\n\nimport subprocess\nfrom dataclasses import dataclass\n\nfrom sdlc_agent.tools.trace import ToolTrace\n\n_ALLOWED_PREFIXES = (\n    \"ruff \",\n    \"black \",\n    \"mypy \",\n    \"pytest\",\n    \"python \",\n    \"pip \",\n    \"git \",\n)\n\n\n@dataclass\nclass ShellTools:\n    trace: ToolTrace\n\n    def run(self, cmd: str, timeout_sec: int = 600) -> str:\n        if not cmd.startswith(_ALLOWED_PREFIXES):\n            raise ValueError(f\"Command not allowed: {cmd}\")\n\n        r = subprocess.run(\n            cmd,\n            shell=True,\n            check=False,\n            text=True,\n            capture_output=True,\n            timeout=timeout_sec,\n        )\n        out = (r.stdout or \"\") + (\"\\n\" + r.stderr if r.stderr else \"\")\n        out = out.strip()\n        self.trace.add(\"run_shell\", {\"cmd\": cmd, \"timeout_sec\": timeout_sec}, out)\n        if r.returncode != 0:\n            raise RuntimeError(f\"Command failed ({r.returncode}): {cmd}\\n{out}\")\n        return out\n"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.706975Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/tools/test_tools_smoke.py",
+      "max_chars": 2000
+    },
+    "result": "from pathlib import Path\n\nfrom sdlc_agent.tools import FileTools, ToolTrace\n\n\ndef test_file_tools_list_read() -> None:\n    trace = ToolTrace()\n    ft = FileTools(root=Path(\".\"), trace=trace)\n    _ = ft.list_files(\"src/**/*.py\")\n    # reading optional\n"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.707148Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/tools/trace.py",
+      "max_chars": 2000
+    },
+    "result": "from __future__ import annotations\n\nimport json\nfrom dataclasses import dataclass, field\nfrom datetime import datetime\nfrom typing import Any\n\n\ndef _truncate(v: Any, max_len: int = 2000) -> Any:\n    if isinstance(v, str) and len(v) > max_len:\n        return v[:max_len] + \"\\n...TRUNCATED...\"\n    return v\n\n\n@dataclass\nclass ToolTrace:\n    records: list[dict[str, Any]] = field(default_factory=list)\n\n    def add(self, tool: str, args: dict[str, Any], result: Any) -> None:\n        self.records.append(\n            {\n                \"ts\": datetime.utcnow().isoformat() + \"Z\",\n                \"tool\": tool,\n                \"args\": args,\n                \"result\": _truncate(result),\n            }\n        )\n\n    def to_json(self) -> str:\n        return json.dumps(self.records, ensure_ascii=False, indent=2)\n"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.707311Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/webhook/__init__.py",
+      "max_chars": 2000
+    },
+    "result": ""
+  },
+  {
+    "ts": "2026-01-30T15:24:51.707478Z",
+    "tool": "read_file",
+    "args": {
+      "path": "src/sdlc_agent/webhook/__main__.py",
+      "max_chars": 2000
+    },
+    "result": "from __future__ import annotations\n\nimport os\n\nimport uvicorn\n\n\ndef main() -> None:\n    host = os.getenv(\"WEBHOOK_HOST\", \"0.0.0.0\")\n    port = int(os.getenv(\"WEBHOOK_PORT\", \"8000\"))\n    uvicorn.run(\"sdlc_agent.webhook.app:app\", host=host, port=port, reload=False)\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.766544Z",
+    "tool": "run_shell",
+    "args": {
+      "cmd": "git reset --hard",
+      "timeout_sec": 600
+    },
+    "result": "HEAD is now at 1adcace feat: add GitHub App webhook service for universal issue->pr and fix loop"
+  },
+  {
+    "ts": "2026-01-30T15:24:51.766563Z",
+    "tool": "git_reset_hard",
+    "args": {},
+    "result": "OK"
+  },
+  {
+    "ts": "2026-01-30T15:25:54.074364Z",
+    "tool": "run_shell",
+    "args": {
+      "cmd": "git reset --hard",
+      "timeout_sec": 600
+    },
+    "result": "HEAD is now at 1adcace feat: add GitHub App webhook service for universal issue->pr and fix loop"
+  },
+  {
+    "ts": "2026-01-30T15:25:54.074383Z",
+    "tool": "git_reset_hard",
+    "args": {},
+    "result": "OK"
+  },
+  {
+    "ts": "2026-01-30T15:26:56.026214Z",
+    "tool": "run_shell",
+    "args": {
+      "cmd": "git reset --hard",
+      "timeout_sec": 600
+    },
+    "result": "HEAD is now at 1adcace feat: add GitHub App webhook service for universal issue->pr and fix loop"
+  },
+  {
+    "ts": "2026-01-30T15:26:56.026234Z",
+    "tool": "git_reset_hard",
+    "args": {},
+    "result": "OK"
+  }
+]
